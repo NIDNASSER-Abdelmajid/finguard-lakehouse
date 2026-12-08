@@ -1,0 +1,25 @@
+resources:
+  pipelines:
+    finguard_lakeflow:
+      name: "[${bundle.target}] FinGuard Lakeflow Pipeline"
+      catalog: ${var.catalog}
+      target: ${resources.schemas.silver.name}
+      serverless: true
+      channel: CURRENT
+      configuration:
+        finguard.catalog: ${var.catalog}
+        finguard.bronze_schema: ${resources.schemas.bronze.name}
+        finguard.silver_schema: ${resources.schemas.silver.name}
+        finguard.gold_schema: ${resources.schemas.gold.name}
+        finguard.pii_schema: ${resources.schemas.pii_vault.name}
+        finguard.landing_path: "/Volumes/${var.catalog}/${resources.schemas.bronze.name}/${resources.volumes.landing.name}"
+        finguard.pii_salt: "finguard_demo_salt_v1"
+      libraries:
+        - file:
+            path: ../../src/finguard/pipelines/01_bronze_ingestion.py
+        - file:
+            path: ../../src/finguard/pipelines/02_silver_pii_and_quarantine.py
+        - file:
+            path: ../../src/finguard/pipelines/03_silver_cdc_dimensions.py
+        - file:
+            path: ../../src/finguard/pipelines/04_gold_marts_and_aml.py

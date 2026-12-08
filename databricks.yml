@@ -4,6 +4,7 @@ bundle:
 include:
   - resources/*.yml
   - resources/jobs/*.yml
+  - resources/pipelines/*.yml
 
 artifacts:
   finguard_whl:

@@ -1,0 +1,7 @@
+bundle:
+  name: finguard_lakeflow
+
+include:
+  - resources/*.yml
+  - resources/jobs/*.yml
+  - resources/pipelines/*.yml
