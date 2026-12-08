@@ -1,0 +1,25 @@
+resources:
+  jobs:
+    data_generator_job:
+      name: "[${bundle.target}] FinGuard Synthetix Bank Feed Generator"
+      tasks:
+        - task_key: generate_banking_batch
+          environment_key: finguard_env
+          python_wheel_task:
+            package_name: finguard
+            entry_point: finguard-generate 
+            parameters: 
+              - "--landing-path"
+              - "/Volumes/${var.catalog}/${resources.schemas.bronze.name}/${resources.volumes.landing.name}"
+              - "--num-customers"
+              - "200"
+              - "--num-transactions"
+              - "2000"
+              - "--num-loans"
+              - "100"
+      environments:
+        - environment_key: finguard_env
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../../dist/*.whl 

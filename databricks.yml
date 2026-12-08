@@ -2,7 +2,15 @@ bundle:
   name: finguard_lakehouse
 
 include:
+  - resources/*.yml
   - resources/jobs/*.yml
+
+artifacts:
+  finguard_whl:
+    type: whl
+    build: uv build --wheel 
+    path: .
+    dynamic_version: true 
 
 variables:
   catalog:

@@ -1,0 +1,30 @@
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}_bronze
+      comment: Raw immutable banking feeds and Auto Loader checkpoints
+    silver:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}_silver
+      comment: Cleansed, deduplicated, tokenized banking entities and quarentine tables
+    gold:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}_gold
+      comment: Dimentional star schema, AML alerts, and regulatory marts
+    pii_vault:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}_pii_vault
+      comment: Isolation PII tokenization vault for GDPR crypto-shredding
+    ops:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}_ops
+      comment: Maintenance logs, reconciliation audits, and benchmark results
+  
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Raw landing zone for simulated banking feeds (payements, CDC, loans, FX)
