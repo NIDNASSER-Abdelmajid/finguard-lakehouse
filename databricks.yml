@@ -1,0 +1,30 @@
+bundle:
+  name: finguard_lakehouse
+
+include:
+  - resources/jobs/*.yml
+
+variables:
+  catalog:
+    description: Free Edition Catalog
+    default: workspace
+  schema_prefix:
+    description: Environment prefix isolating dev, staging, and prod schemas 
+    default: dev_finguard
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema_prefix: dev_finguard
+
+  staging:
+    mode: production
+    variables:
+      schema_prefix: staging_finguard
+
+  prod:
+    mode: production
+    variables:
+      schema_prefix: prod_finguard

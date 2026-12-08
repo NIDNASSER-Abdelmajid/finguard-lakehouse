@@ -1,0 +1,15 @@
+resources:
+  jobs:
+    smoke_test_job:
+      name: "[${bundle.target}] FinGuard Smoke Test"
+      tasks:
+        - task_key: verify_workspace
+          environment_key: default
+          spark_python_task:
+            python_file: ../../src/finguard/smoke_test.py
+            parameters:
+              - "${var.catalog}"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
