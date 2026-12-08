@@ -1,0 +1,29 @@
+resources:
+  jobs:
+    ops_maintenance_job:
+      name: "[${bundle.target}] FinGuard Ops & GDPR Governance"
+      tasks:
+        - task_key: run_ops_and_gdpr
+          environment_key: finguard_env
+          python_wheel_task:
+            package_name: finguard
+            entry_point: finguard-ops
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--bronze-schema"
+              - "${resources.schemas.bronze.name}"
+              - "--silver-schema"
+              - "${resources.schemas.silver.name}"
+              - "--gold-schema"
+              - "${resources.schemas.gold.name}"
+              - "--pii-schema"
+              - "${resources.schemas.pii_vault.name}"
+              - "--ops-schema"
+              - "${resources.schemas.ops.name}"
+      environments:
+        - environment_key: finguard_env
+          spec:
+            client: "4"
+            dependencies:
+              - ../../dist/*.whl

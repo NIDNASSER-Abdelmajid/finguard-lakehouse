@@ -16,6 +16,7 @@ dev = ["pytest", "ruff"]
 [project.scripts]
 finguard-generate = "finguard.generators.bank_feed:main"
 finguard-aml-stream = "finguard.streaming.aml_stateful_processor:main"
+finguard-ops = "finguard.ops.maintenance_and_gdpr:main"
 
 [build-system]
 requires = ["hatchling"]
