@@ -1,0 +1,25 @@
+resources:
+  jobs:
+    aml_stateful_job:
+      name: "[${bundle.target}] FinGuard Stateful AML Stream"
+      tasks:
+        - task_key: run_stateful_aml_processor
+          environment_key: finguard_env
+          python_wheel_task:
+            package_name: finguard
+            entry_point: finguard-aml-stream
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--bronze-schema"
+              - "${resources.schemas.bronze.name}"
+              - "--silver-schema"
+              - "${resources.schemas.silver.name}"
+              - "--gold-schema"
+              - "${resources.schemas.gold.name}"
+      environments:
+        - environment_key: finguard_env
+          spec:
+            client: "4"
+            dependencies:
+              - ../../dist/*.whl
