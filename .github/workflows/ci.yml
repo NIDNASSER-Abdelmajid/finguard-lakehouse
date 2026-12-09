@@ -9,6 +9,9 @@ on:
 jobs:
   test-and-validate:
     runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -38,10 +41,10 @@ jobs:
       - name: Build Python wheel artifact
         run: uv build --wheel
 
-      - name: Validate Databricks Asset Bundle (when secrets configured)
-        if: ${{ secrets.DATABRICKS_HOST != '' && secrets.DATABRICKS_TOKEN != '' }}
+      - name: Install Databricks CLI (when secrets configured)
+        if: env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != ''
         uses: databricks/setup-cli@main
-        env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+      - name: Validate Databricks Asset Bundle (when secrets configured)
+        if: env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != ''
         run: databricks bundle validate -t dev
