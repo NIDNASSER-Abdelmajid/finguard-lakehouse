@@ -10,8 +10,12 @@ dependencies = [
     "pyarrow>=14.0.0",
 ]
 
-[dependency-groups]
-dev = ["pytest", "ruff"]
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pyspark>=4.0.0",
+    "pyyaml>=6.0.0",
+]
 
 [project.scripts]
 finguard-generate = "finguard.generators.bank_feed:main"

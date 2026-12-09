@@ -1,0 +1,47 @@
+name: FinGuard Lakehouse CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev dependencies
+        run: uv sync --extra dev
+
+      - name: Run unit tests (Arrow UDF & Spark 4.0 Stateful AML)
+        run: uv run pytest -v
+
+      - name: Validate DABs YAML syntax
+        run: |
+          uv run python -c "
+          import glob, yaml
+          files = ['databricks.yml'] + glob.glob('resources/**/*.yml', recursive=True)
+          for f in files:
+              with open(f) as fh:
+                  yaml.safe_load(fh)
+              print(f'Valid YAML: {f}')
+          "
+
+      - name: Build Python wheel artifact
+        run: uv build --wheel
+
+      - name: Validate Databricks Asset Bundle (when secrets configured)
+        if: ${{ secrets.DATABRICKS_HOST != '' && secrets.DATABRICKS_TOKEN != '' }}
+        uses: databricks/setup-cli@main
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: databricks bundle validate -t dev
