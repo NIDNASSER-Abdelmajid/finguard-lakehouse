@@ -24,67 +24,9 @@ Modern retail and commercial banking platforms must ingest high-velocity multi-c
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-    subgraph Landing["Unity Catalog Volume (Landing)"]
-        L1["Payments JSON\n(Nested routing_hops)"]
-        L2["Customers & Accounts CDC"]
-        L3["Loans JSON (Polymorphic)"]
-        L4["FX Rates & Sanctions CSV"]
-    end
+![FinGuard Banking Lakehouse Architecture](docs/images/finguard_architecture.drawio.svg)
 
-    subgraph Bronze["Bronze Layer (Append-Only)"]
-        B1["bronze_payments\n(Auto Loader + _rescued_data)"]
-        B2["bronze_customers_cdc\nbronze_accounts_cdc"]
-        B3["bronze_loans_raw\n(VARIANT + Shredding)"]
-        B4["bronze_fx_rates\nbronze_sanctions"]
-    end
-
-    subgraph Governance["Isolated PII Vault"]
-        P1["customer_pii_vault\n(Salted SHA-256 Tokens)"]
-        P2["vw_authorized_customer_pii\n(GDPR Article 17 Masking)"]
-    end
-
-    subgraph Silver["Silver Layer (Cleansed & Tokenized)"]
-        S1["silver_payments\n(Expectations + Watermark Dedup + Higher-Order Arrays)"]
-        S2["silver_quarantine_transactions\n(Dead-Letter Audit Trail)"]
-        S3["silver_customers_scd2 (Auto CDC Type 2)\nsilver_accounts (Auto CDC Type 1)"]
-        S4["silver_loans\n(Typed + VARIANT Collateral)"]
-    end
-
-    subgraph Gold["Gold Layer & Stateful AML"]
-        G1["gold_fact_transactions\n(Liquid Clustered + FX + Sanctions)"]
-        G2["gold_dim_customers / gold_dim_accounts\ngold_loan_underwriting_summary"]
-        G3["gold_aml_rule_alerts\n(Deterministic SQL Windows)"]
-        G4["Arrow @pandas_udf Risk Scorer\n+ Spark 4.0 transformWithStateInPandas\n-> gold_ml_stateful_aml_alerts"]
-    end
-
-    subgraph Ops["Ops & Reconciliation"]
-        O1["gdpr_erasure_audit\nlakehouse_audit_log"]
-    end
-
-    L1 --> B1
-    L2 --> B2
-    L3 --> B3
-    L4 --> B4
-
-    B2 --> P1 --> P2
-    B1 --> S1
-    B1 --> S2
-    B2 --> S3
-    B3 --> S4
-
-    S1 --> G1
-    S3 --> G2
-    B4 --> G1
-    S4 --> G2
-    G1 --> G3
-    S1 --> G4
-    S3 --> G4
-    P2 -.-> O1
-    G1 -.-> O1
-    G4 -.-> O1
-```
+> **Editable Draw.io Source:** [`docs/images/finguard_architecture.drawio.svg`](docs/images/finguard_architecture.drawio.svg) embeds the full `<mxfile>` diagram XML and can be opened directly in [diagrams.net](https://app.diagrams.net/) or the VS Code Draw.io extension.
 
 ---
 
@@ -162,6 +104,7 @@ finguard-lakehouse/
 └── docs/
     ├── adrs/                                         # Architecture Decision Records
     └── images/
+        ├── finguard_architecture.drawio.svg          # Editable Draw.io system architecture diagram
         ├── 01_dabs_cli_deploy.png
         ├── 02_uc_storage_and_landing_volume.png
         ├── 03_lakeflow_pipeline_dag_and_expectations.png
